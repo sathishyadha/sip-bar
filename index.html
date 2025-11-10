@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Juice Shop Billing</title>
+	<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+	<header class="site-header">
+		<div class="hero">
+			<div class="hero-text">
+				<h1>Fresh Sip Juice Bar</h1>
+				<p class="tagline">Juices • Ice Creams • Waffles • Kulfi • Tea • Coffee</p>
+				<div class="hero-actions">
+					<button id="addItemBtn" class="btn accent">Add Menu Item</button>
+					<button id="viewInvoiceBtn" class="btn secondary">Take Invoice</button>
+				</div>
+			</div>
+			<div class="hero-art" aria-hidden="true">
+				<img src="https://images.unsplash.com/photo-1527169402691-feff5539e52c?auto=format&fit=crop&w=400&q=80" alt="" loading="lazy">
+			</div>
+		</div>
+	</header>
+
+	<main class="layout">
+		<section class="menu" aria-labelledby="menu-heading">
+			<div class="section-heading">
+				<h2 id="menu-heading">Menu</h2>
+				<div class="filters">
+					<label for="categoryFilter">Category:</label>
+					<select id="categoryFilter">
+						<option value="all">All</option>
+					</select>
+				</div>
+			</div>
+			<div id="menuGrid" class="menu-grid" role="list" aria-live="polite">
+				<!-- Menu cards rendered here -->
+			</div>
+		</section>
+
+		<aside class="cart" aria-labelledby="cart-heading">
+			<h2 id="cart-heading">Your Cart</h2>
+			<div id="cartItems" class="cart-items" role="list">
+				<!-- Cart items rendered by app.js -->
+			</div>
+			<div class="cart-footer">
+				<div class="totals">
+					<div class="row">
+						<span>Subtotal</span>
+						<strong id="subtotalValue">₹0.00</strong>
+					</div>
+					<div class="row">
+						<label for="taxInput">Tax %</label>
+						<input id="taxInput" type="number" min="0" max="50" step="0.5" value="0" aria-describedby="taxHint">
+					</div>
+					<div id="taxHint" class="hint">Apply tax before billing</div>
+					<div class="row total" aria-live="polite" aria-atomic="true">
+						<span>Total</span>
+						<strong id="totalValue">₹0.00</strong>
+					</div>
+				</div>
+				<div class="cart-buttons">
+					<button id="payNowBtn" class="btn accent" disabled>Pay Now</button>
+					<button id="clearCartBtn" class="btn danger" disabled>Clear Cart</button>
+				</div>
+			</div>
+		</aside>
+	</main>
+
+	<section class="admin-panel" aria-labelledby="admin-heading">
+		<div class="admin-content">
+			<h2 id="admin-heading">Menu Manager</h2>
+			<p>Update your offerings anytime. Changes are saved to this device.</p>
+			<div id="adminList" class="admin-list" role="list">
+				<!-- Admin list rendered here -->
+			</div>
+		</div>
+	</section>
+
+	<section id="invoicePreview" class="invoice-preview" aria-hidden="true">
+		<header class="invoice-header">
+			<h1>Fresh Sip Juice Bar</h1>
+			<p>Order Invoice</p>
+		</header>
+		<div class="invoice-meta">
+			<div>
+				<label>Customer Name:</label>
+				<span id="invoiceCustomer"></span>
+			</div>
+			<div>
+				<label>Date:</label>
+				<span id="invoiceDate"></span>
+			</div>
+			<div>
+				<label>Order #:</label>
+				<span id="invoiceOrderId"></span>
+			</div>
+		</div>
+		<table class="invoice-table">
+			<thead>
+				<tr>
+					<th>Item</th>
+					<th>Qty</th>
+					<th>Price</th>
+					<th>Total</th>
+				</tr>
+			</thead>
+			<tbody id="invoiceItems">
+				<!-- Invoice items -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="3">Subtotal</td>
+					<td id="invoiceSubtotal">₹0.00</td>
+				</tr>
+				<tr>
+					<td colspan="3">Tax</td>
+					<td id="invoiceTax">₹0.00</td>
+				</tr>
+				<tr>
+					<td colspan="3" class="grand-total">Grand Total</td>
+					<td id="invoiceTotal">₹0.00</td>
+				</tr>
+			</tfoot>
+		</table>
+		<footer class="invoice-footer">
+			<div class="invoice-qr-block">
+				<div class="invoice-qr">
+					<img id="invoiceQrImage" src="" alt="UPI QR code for payment" width="160" height="160" loading="lazy">
+				</div>
+				<div class="invoice-qr-details">
+					<span class="label">Scan to Pay</span>
+					<span id="invoiceUpiName"></span>
+					<span id="invoiceUpiId"></span>
+				</div>
+			</div>
+			<p>Thank you for choosing Fresh Sip Juice Bar!</p>
+		</footer>
+	</section>
+
+	<div id="modalBackdrop" class="modal-backdrop hidden" role="presentation" aria-hidden="true"></div>
+
+	<div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" aria-hidden="true">
+		<div class="modal-content">
+			<header class="modal-header">
+				<h2 id="productModalTitle">Add Menu Item</h2>
+				<button class="modal-close" data-close-modal aria-label="Close add item modal">×</button>
+			</header>
+			<form id="productForm" class="modal-body" novalidate>
+				<input type="hidden" id="productId">
+				<label>
+					Item name
+					<input id="productName" name="name" required maxlength="60">
+				</label>
+				<label>
+					Category
+					<select id="productCategory" name="category" required>
+						<option value="">Select a category</option>
+						<option>Juices</option>
+						<option>Ice Creams</option>
+						<option>Waffles</option>
+						<option>Kulfi</option>
+						<option>Tea</option>
+						<option>Coffee</option>
+					</select>
+				</label>
+				<label>
+					Price (₹)
+					<input id="productPrice" name="price" type="number" min="10" step="1" required>
+				</label>
+				<label>
+					Image URL
+					<input id="productImage" name="image" type="url" placeholder="https://">
+				</label>
+				<div class="form-error" id="productError" role="alert" aria-live="assertive"></div>
+				<footer class="modal-footer">
+					<button type="button" class="btn secondary" data-close-modal>Cancel</button>
+					<button id="saveProductBtn" type="submit" class="btn accent">Save Item</button>
+				</footer>
+			</form>
+		</div>
+	</div>
+
+	<div id="payModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="payModalTitle" aria-hidden="true">
+		<div class="modal-content">
+			<header class="modal-header">
+				<h2 id="payModalTitle">Scan & Pay</h2>
+				<button class="modal-close" data-close-modal aria-label="Close pay modal">×</button>
+			</header>
+			<div class="modal-body">
+				<p class="modal-desc">Scan the QR code below to pay the amount.</p>
+				<div class="qr-wrapper">
+					<img id="qrImage" src="" alt="UPI QR code" width="220" height="220" loading="lazy">
+				</div>
+				<div class="pay-total">
+					Total Due: <strong id="payTotal">₹0.00</strong>
+				</div>
+				<div class="modal-footer">
+					<button id="markPaidBtn" class="btn accent">Payment Received</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="invoiceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle" aria-hidden="true">
+		<div class="modal-content wide">
+			<header class="modal-header">
+				<h2 id="invoiceModalTitle">Invoice</h2>
+				<button class="modal-close" data-close-modal aria-label="Close invoice modal">×</button>
+			</header>
+			<div class="modal-body">
+				<form id="invoiceForm" class="invoice-form">
+					<label>
+						Customer Name
+						<input id="invoiceNameInput" required maxlength="60">
+					</label>
+					<div class="invoice-actions">
+						<button type="submit" class="btn accent">Generate Invoice</button>
+						<button type="button" id="printInvoiceBtn" class="btn secondary" disabled>Print / Download</button>
+					</div>
+					<div id="invoiceError" class="form-error" role="alert" aria-live="assertive"></div>
+				</form>
+				<div class="invoice-preview-container">
+					<iframe id="invoiceFrame" title="Invoice Preview"></iframe>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="app.js"></script>
+	<noscript>This site requires JavaScript to work properly.</noscript>
+</body>
+</html>
+
+
